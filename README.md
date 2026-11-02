@@ -167,26 +167,6 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 This project is open source and available under the [MIT License](LICENSE).
 
-## Changelog
-
-### Version 1.2 (Current)
-- Min SDK raised to 26 (Android 8.0); removed pre-26 compatibility code and legacy assets
-- Opacity fixed: single-source alpha via window, capped at the 80% system passthrough limit (no visual jump on lock/unlock)
-- Faster, lag-free opacity slider (per-frame coalesced updates)
-
-### Version 1.1
-- Home panel redesign with device corner radius
-- Image history list with persistence
-- Preview and overlay bitmaps decoded off the main thread (crash/ANR fixes)
-- Overlay running state persistence and opacity slider throttling
-
-### Version 1.0
-- Initial release
-- Basic overlay functionality
-- Lock/Edit mode toggle
-- Image sharing support
-- Size optimizations (APK under 2MB)
-
 ## Support
 
 - **GitHub Issues**: [Report a bug](https://github.com/rvoidex7/floating-ghost-image/issues)
