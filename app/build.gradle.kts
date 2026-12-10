@@ -1,7 +1,21 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
 }
+
+val signingPropsFile = rootProject.file("signing.properties")
+val signingProps = Properties().apply {
+    if (signingPropsFile.isFile) {
+        signingPropsFile.inputStream().use { load(it) }
+    }
+}
+
+fun signingProp(name: String): String? =
+    signingProps.getProperty(name)?.takeIf { it.isNotBlank() }
+        ?: (project.findProperty(name) as String?)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(name)?.takeIf { it.isNotBlank() }
 
 android {
     namespace = "com.rvoidex7.floatingghostimage"
@@ -15,30 +29,20 @@ android {
         versionName = "1.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
     }
 
     signingConfigs {
-        create("release") {
-            // Signing config loaded from gradle.properties (gitignored) or environment variables
-            // Never commit passwords to version control!
-            val keystorePath = project.findProperty("RELEASE_KEYSTORE_PATH") as String?
-            val storePass = project.findProperty("RELEASE_STORE_PASSWORD") as String?
-            val alias = project.findProperty("RELEASE_KEY_ALIAS") as String?
-            val keyPass = project.findProperty("RELEASE_KEY_PASSWORD") as String?
+        val keystorePath = signingProp("RELEASE_KEYSTORE_PATH")
+        val storePass = signingProp("RELEASE_STORE_PASSWORD")
+        val alias = signingProp("RELEASE_KEY_ALIAS")
+        val keyPass = signingProp("RELEASE_KEY_PASSWORD")
 
-            if (keystorePath != null && storePass != null && alias != null && keyPass != null) {
-                storeFile = file(keystorePath)
+        if (keystorePath != null && storePass != null && alias != null && keyPass != null) {
+            create("release") {
+                storeFile = file(keystorePath).takeIf { it.exists() } ?: rootProject.file(keystorePath)
                 storePassword = storePass
                 keyAlias = alias
                 keyPassword = keyPass
-            } else {
-                // Release signing not configured - will use debug signing
-                println("WARNING: Release signing config not found. Set properties in gradle.properties:")
-                println("  RELEASE_KEYSTORE_PATH=path/to/keystore")
-                println("  RELEASE_STORE_PASSWORD=your_password")
-                println("  RELEASE_KEY_ALIAS=your_alias")
-                println("  RELEASE_KEY_PASSWORD=your_password")
             }
         }
     }
@@ -47,7 +51,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -65,12 +69,16 @@ android {
         viewBinding = false
         dataBinding = false
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_11
     }
 }
 

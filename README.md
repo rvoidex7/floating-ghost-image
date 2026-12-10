@@ -115,25 +115,16 @@ app/
 
 ### Prerequisites
 
-- Android Studio Arctic Fox or newer
-- JDK 11 or higher
+- Android Studio / IntelliJ IDEA compatible with AGP 9.0.1 & Gradle 9.2.1
+- JDK 17 or higher
 - Android SDK with API 36
 
 ### Setup
 
-1. Clone the repository:
 ```bash
 git clone https://github.com/rvoidex7/floating-ghost-image.git
 cd floating-ghost-image
 ```
-
-2. Create `gradle.properties` file:
-```bash
-# Copy the example file
-cp gradle.properties.example gradle.properties
-```
-
-The example file contains all necessary Gradle settings. **Release signing configuration is only needed by the maintainer** - contributors can skip those lines and use debug builds.
 
 ### Build Steps
 
